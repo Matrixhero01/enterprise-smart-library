@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | Enterprise Smart Library</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f4f5fb;
+            padding: 20px;
+        }
+        .auth-card {
+            background: white;
+            width: 100%;
+            max-width: 440px;
+            padding: 38px;
+            border-radius: 16px;
+            box-shadow: 0 10px 35px rgba(0,0,0,.08);
+        }
+        .auth-card h1 { margin-bottom: 8px; }
+        .auth-card p { color: #73758a; margin-bottom: 24px; }
+        .auth-card label { display: block; margin: 15px 0 7px; }
+        .auth-card input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .auth-card button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: #6254d9;
+            color: white;
+            cursor: pointer;
+        }
+        .auth-link { text-align: center; margin-top: 20px; }
+        .auth-message { margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+    <main class="auth-card">
+        <h1>Welcome Back!</h1>
+        <p>Sign in to your Enterprise Smart Library account.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="auth-message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="email">Email Address</label>
+            <input id="email" name="email" type="email"
+                   autocomplete="email" required>
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password"
+                   autocomplete="current-password" required>
+
+            <button type="submit">Sign In</button>
+        </form>
+
+        <div class="auth-link">
+            Don't have an account?
+            <a href="{{ url_for('auth.signup') }}">Create Account</a>
+        </div>
+    </main>
+</body>
+</html>

@@ -23,3 +23,7 @@ reports/
 # Jenkins workspace artifacts
 *.log
 .DS_Store
+
+# Authentication secrets and database
+instance/
+database/auth.db

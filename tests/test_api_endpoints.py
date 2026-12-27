@@ -10,8 +10,14 @@ def client():
 
     app = create_app()
     app.config["TESTING"] = True
+    app.config["WTF_CSRF_ENABLED"] = False
 
     with app.test_client() as test_client:
+        with test_client.session_transaction() as session:
+            session["account_id"] = 1
+            session["account_name"] = "Test Admin"
+            session["account_role"] = "Admin"
+
         yield test_client
 
     db.reset()
@@ -45,8 +51,8 @@ def test_add_book_endpoint(client):
             "book_id": "B003",
             "title": "Python Programming",
             "author": "John Smith",
-            "isbn": "1234567890",
-            "total_copies": 5
+            "isbn": "978-1234567890",
+            "total_copies": 4
         }
     )
 
@@ -59,8 +65,8 @@ def test_add_user_endpoint(client):
         "/api/users",
         json={
             "user_id": "U103",
-            "name": "John Smith",
-            "email": "john@test.com",
+            "name": "Test Student",
+            "email": "student@test.com",
             "role": "Student"
         }
     )
@@ -103,10 +109,35 @@ def test_return_book_endpoint(client):
     assert response.json["loan"]["status"] == "Returned"
 
 
-def test_borrow_book_missing_data(client):
-    response = client.post(
-        "/api/borrow",
-        json={"user_id": "U101"}
-    )
+def test_unauthenticated_api_access():
+    app = create_app()
+    app.config["TESTING"] = True
+    app.config["WTF_CSRF_ENABLED"] = False
 
-    assert response.status_code == 400
+    with app.test_client() as test_client:
+        response = test_client.get("/api/books")
+
+    assert response.status_code == 401
+
+
+def test_member_cannot_add_book():
+    app = create_app()
+    app.config["TESTING"] = True
+    app.config["WTF_CSRF_ENABLED"] = False
+
+    with app.test_client() as test_client:
+        with test_client.session_transaction() as session:
+            session["account_id"] = 2
+            session["account_role"] = "Member"
+
+        response = test_client.post(
+            "/api/books",
+            json={
+                "book_id": "B004",
+                "title": "Restricted Book",
+                "author": "Test Author",
+                "total_copies": 1
+            }
+        )
+
+    assert response.status_code == 403

@@ -1,6 +1,6 @@
-
 from flask import Blueprint, jsonify, request
 
+from app.routes.auth import api_admin_required, api_login_required
 from app.services.library_service import library_service
 
 api_bp = Blueprint("api", __name__)
@@ -15,6 +15,7 @@ def health_check():
 
 
 @api_bp.route("/books", methods=["GET"])
+@api_login_required
 def list_books():
     books = library_service.get_all_books()
 
@@ -25,6 +26,7 @@ def list_books():
 
 
 @api_bp.route("/users", methods=["GET"])
+@api_login_required
 def list_users():
     users = library_service.get_all_users()
 
@@ -35,6 +37,7 @@ def list_users():
 
 
 @api_bp.route("/books", methods=["POST"])
+@api_admin_required
 def add_book():
     data = request.get_json(silent=True) or {}
 
@@ -49,6 +52,7 @@ def add_book():
 
 
 @api_bp.route("/users", methods=["POST"])
+@api_admin_required
 def add_user():
     data = request.get_json(silent=True) or {}
 
@@ -63,6 +67,7 @@ def add_user():
 
 
 @api_bp.route("/borrow", methods=["POST"])
+@api_admin_required
 def borrow_book():
     data = request.get_json(silent=True) or {}
 
@@ -86,6 +91,7 @@ def borrow_book():
 
 
 @api_bp.route("/return", methods=["POST"])
+@api_admin_required
 def return_book():
     data = request.get_json(silent=True) or {}
 
