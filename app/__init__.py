@@ -13,14 +13,19 @@ def create_app():
 
     app = Flask(__name__)
 
-    secret_path = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "instance",
-        "secret_key"
-    )
+    secret_key = os.environ.get("SECRET_KEY")
 
-    with open(secret_path, "r", encoding="utf-8") as secret_file:
-        app.secret_key = secret_file.read().strip()
+    if not secret_key:
+        secret_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "instance",
+            "secret_key"
+        )
+
+        with open(secret_path, "r", encoding="utf-8") as secret_file:
+            secret_key = secret_file.read().strip()
+
+    app.secret_key = secret_key
 
     app.config["SESSION_COOKIE_HTTPONLY"] = True
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
